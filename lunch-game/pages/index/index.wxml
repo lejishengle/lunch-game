@@ -1,0 +1,131 @@
+<view class="page">
+  <!-- ===== 1. 顶部 Title Bar ===== -->
+  <view class="title-bar" style="padding-top: {{statusBarHeight + 20}}px;">
+    <view class="title-main">干饭盲选社</view>
+    <view class="title-sub">今天吃什么？</view>
+  </view>
+
+  <!-- ===== 2. 模式切换区 ===== -->
+  <view class="mode-row">
+    <view
+      wx:for="{{modes}}"
+      wx:key="index"
+      class="mode-item {{activeMode === index ? 'mode-active' : ''}}"
+      data-index="{{index}}"
+      bindtap="onSwitchMode"
+    >
+      <view class="mode-emoji">{{item.emoji}}</view>
+      <view class="mode-label">{{item.name}}</view>
+    </view>
+  </view>
+
+  <!-- ===== 3. 动效展示区 ===== -->
+  <view class="stage-card">
+    <!-- 盲盒 -->
+    <block wx:if="{{activeMode === 0}}">
+      <view class="stage-placeholder">
+        <view class="stage-icon">🎁</view>
+        <view class="stage-hint">摇一摇开盲盒</view>
+      </view>
+    </block>
+    <!-- 大转盘 -->
+    <block wx:elif="{{activeMode === 1}}">
+      <game-wheel
+        id="game-wheel"
+        pool="{{wheelPool}}"
+        spinning="{{isSpinning}}"
+        bind:complete="onWheelComplete"
+      ></game-wheel>
+    </block>
+    <!-- 刮刮乐 -->
+    <block wx:elif="{{activeMode === 2}}">
+      <view class="stage-placeholder">
+        <view class="stage-icon">🎫</view>
+        <view class="stage-hint">手指滑动刮开</view>
+      </view>
+    </block>
+    <!-- 抽签 -->
+    <block wx:elif="{{activeMode === 3}}">
+      <view class="stage-placeholder">
+        <view class="stage-icon">🎋</view>
+        <view class="stage-hint">摇一摇抽签</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- ===== 4. 结果展示区 ===== -->
+  <view class="result-area" wx:if="{{results.length > 0}}">
+    <view class="result-label text-secondary">🎉 命运的选择</view>
+    <view class="result-list">
+      <block wx:for="{{results}}" wx:key="*this">
+        <view class="result-item">
+          <text class="result-emoji">{{foodEmojis[item] || '🍽️'}}</text>
+          <text class="result-name">{{item}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- ===== 5. 底部操作栏 ===== -->
+  <view class="action-bar">
+    <!-- 分类筛选 -->
+    <view class="action-section">
+      <view class="section-label">
+        <text class="label-icon">🏷️</text>
+        <text class="label-text">筛选分类</text>
+        <text class="label-extra text-light">（可多选）</text>
+      </view>
+      <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="category-tag {{utils.isSelected(selectedCategories, item) ? 'tag-active' : ''}}"
+          data-category="{{item}}"
+          bindtap="onToggleCategory"
+        >
+          {{item}}
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 数量选择（大转盘模式下隐藏） -->
+    <view class="action-section" wx:if="{{activeMode !== 1}}">
+      <view class="section-label">
+        <text class="label-icon">🔢</text>
+        <text class="label-text">抽取数量</text>
+      </view>
+      <view class="quantity-row">
+        <view
+          wx:for="{{quantities}}"
+          wx:key="*this"
+          class="quantity-btn {{quantity === item ? 'qty-active' : ''}}"
+          data-value="{{item}}"
+          bindtap="onSelectQuantity"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- CTA 按钮 -->
+    <button
+      class="cta-btn"
+      bindtap="onDecide"
+      disabled="{{selectedCategories.length === 0 || isSpinning}}"
+    >
+      {{isSpinning ? '🌀 转盘中...' : '✨ 帮我决定！'}}
+    </button>
+  </view>
+</view>
+
+<!-- wxs 辅助工具 -->
+<wxs module="utils">
+  function isSelected(arr, item) {
+    if (!arr) return false;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] === item) return true;
+    }
+    return false;
+  }
+  module.exports = { isSelected: isSelected };
+</wxs>

@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "game-wheel": "/components/game-wheel/game-wheel"
+  },
+  "navigationStyle": "custom"
+}

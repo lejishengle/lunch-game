@@ -1,0 +1,61 @@
+<view class="page">
+  <!-- 统计卡片 -->
+  <view class="stats-row">
+    <view class="stat-item">
+      <view class="stat-num text-primary">{{stats.today}}</view>
+      <view class="stat-label text-light">今日</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-num text-primary">{{stats.week}}</view>
+      <view class="stat-label text-light">本周</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-num text-primary">{{stats.total}}</view>
+      <view class="stat-label text-light">总计</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-num" style="font-size: 28rpx;">{{stats.topCategory}}</view>
+      <view class="stat-label text-light">最爱</view>
+    </view>
+  </view>
+
+  <!-- 历史列表 -->
+  <view class="history-list" wx:if="{{historyList.length > 0}}">
+    <view class="list-header flex-between">
+      <text class="text-secondary">记录列表</text>
+      <text class="text-light clear-btn" bindtap="onClearHistory">清空</text>
+    </view>
+
+    <block wx:for="{{historyList}}" wx:key="id" wx:for-item="item">
+      <view class="card history-item flex-between">
+        <view class="history-left flex-row">
+          <view class="history-icon">
+            {{item.category === '中餐' ? '🥢' : ''}}
+            {{item.category === '西餐' ? '🍝' : ''}}
+            {{item.category === '日料' ? '🍣' : ''}}
+            {{item.category === '韩餐' ? '🍖' : ''}}
+            {{item.category === '快餐' ? '🍔' : ''}}
+            {{item.category === '小吃' ? '🍢' : ''}}
+            {{item.category === '甜品' ? '🍰' : ''}}
+            {{!item.category ? '🍽️' : ''}}
+          </view>
+          <view>
+            <view class="item-name text-bold">{{item.foodName}}</view>
+            <view class="item-cat text-light">{{item.category || '未分类'}}</view>
+          </view>
+        </view>
+        <view class="history-right text-right">
+          <view class="item-badge tag">盲选</view>
+          <view class="item-time text-light">{{item.time}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">📜</view>
+    <view class="empty-text">暂无盲选记录</view>
+    <view class="empty-text">快去首页试试手气吧</view>
+  </view>
+</view>

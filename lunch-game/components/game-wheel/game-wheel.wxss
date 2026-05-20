@@ -1,0 +1,11 @@
+.wheel-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 320rpx;
+  height: 320rpx;
+}
+
+.wheel-canvas {
+  display: block;
+}

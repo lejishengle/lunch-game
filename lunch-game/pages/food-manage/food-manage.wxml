@@ -1,0 +1,90 @@
+<view class="page">
+  <!-- 统计头 -->
+  <view class="stats-bar">
+    <text class="text-secondary">共 <text class="text-primary text-bold">{{foodList.length}}</text> 道美食</text>
+    <text class="text-light" wx:if="{{foodList.length > 0}}" bindtap="onClearAll">清空全部</text>
+  </view>
+
+  <!-- 美食列表 -->
+  <view class="food-list" wx:if="{{foodList.length > 0}}">
+    <block wx:for="{{foodList}}" wx:key="id" wx:for-item="food">
+      <view class="card flex-between food-item">
+        <view class="food-info flex-row">
+          <view class="food-icon">
+            {{food.category === '中餐' ? '🥢' : ''}}
+            {{food.category === '西餐' ? '🍝' : ''}}
+            {{food.category === '日料' ? '🍣' : ''}}
+            {{food.category === '韩餐' ? '🍖' : ''}}
+            {{food.category === '快餐' ? '🍔' : ''}}
+            {{food.category === '小吃' ? '🍢' : ''}}
+            {{food.category === '甜品' ? '🍰' : ''}}
+          </view>
+          <view>
+            <view class="food-name text-bold">{{food.name}}</view>
+            <view class="food-category text-light">{{food.category}}</view>
+          </view>
+        </view>
+        <view
+          class="food-delete"
+          data-id="{{food.id}}"
+          data-name="{{food.name}}"
+          bindtap="onDeleteFood"
+        >
+          ✕
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">🍽️</view>
+    <view class="empty-text">还没有添加任何美食</view>
+    <view class="empty-text">点击下方按钮开始添加吧</view>
+  </view>
+
+  <!-- 添加面板 -->
+  <view class="add-panel" wx:if="{{showAddPanel}}">
+    <view class="card">
+      <view class="form-title text-bold mb-20">添加新美食</view>
+
+      <view class="form-item">
+        <view class="form-label text-secondary">美食名称</view>
+        <input
+          class="form-input"
+          placeholder="输入美食名称"
+          value="{{newFoodName}}"
+          bindinput="onInputName"
+          maxlength="20"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label text-secondary">所属分类</view>
+        <picker
+          mode="selector"
+          range="{{categories}}"
+          value="{{categoryIndex}}"
+          bindchange="onPickerChange"
+        >
+          <view class="form-picker">
+            {{categories[categoryIndex] || '请选择分类'}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-actions flex-between mt-30">
+        <button class="btn btn-outline btn-half" bindtap="onToggleAdd">取消</button>
+        <button class="btn btn-primary btn-half" bindtap="onConfirmAdd">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部添加按钮 -->
+  <view class="add-btn-area" wx:if="{{!showAddPanel}}">
+    <button class="btn btn-primary btn-block" bindtap="onToggleAdd">
+      ➕ 添加美食
+    </button>
+  </view>
+</view>

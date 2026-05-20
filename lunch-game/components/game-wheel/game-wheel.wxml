@@ -1,0 +1,8 @@
+<view class="wheel-container">
+  <canvas
+    id="wheel-canvas"
+    type="2d"
+    class="wheel-canvas"
+    style="width: 320rpx; height: 320rpx;"
+  ></canvas>
+</view>
