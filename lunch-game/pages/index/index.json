@@ -1,6 +1,8 @@
 {
   "usingComponents": {
-    "game-wheel": "/components/game-wheel/game-wheel"
+    "game-wheel": "/components/game-wheel/game-wheel",
+    "game-scratch": "/components/game-scratch/game-scratch",
+    "game-blindbox": "/components/game-blindbox/game-blindbox"
   },
   "navigationStyle": "custom"
 }

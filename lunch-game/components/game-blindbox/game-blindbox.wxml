@@ -1,0 +1,59 @@
+<view class="blindbox-container">
+  <!-- 3D 场景 -->
+  <view class="scene">
+    <!-- 地面阴影 -->
+    <view class="ground-shadow {{animState === 'shaking' ? 'shadow-pulse' : ''}}"></view>
+
+    <!-- 盒子整体（弹跳载体） -->
+    <view class="box-wrapper {{animState === 'shaking' ? 'box-bounce' : ''}} {{animState === 'opening' || animState === 'popping' || animState === 'done' ? 'box-bounce-done' : ''}}">
+
+      <!-- 盒体内部暗面（开盖后可见） -->
+      <view class="box-inside"></view>
+
+      <!-- 盒体 -->
+      <view class="box-body">
+        <!-- 竖向缎带 -->
+        <view class="ribbon ribbon-v"></view>
+        <!-- 横向缎带 -->
+        <view class="ribbon ribbon-h"></view>
+        <!-- 盒体高光 -->
+        <view class="box-highlight"></view>
+      </view>
+
+      <!-- 盒盖（翻转载体） -->
+      <view class="box-lid {{animState === 'opening' || animState === 'popping' || animState === 'done' ? 'lid-open' : ''}} {{animState === 'shaking' ? 'lid-shaking' : ''}}">
+        <view class="lid-top"></view>
+        <!-- 盒盖上的缎带 -->
+        <view class="ribbon ribbon-v-lid"></view>
+        <view class="ribbon ribbon-h-lid"></view>
+        <!-- 盒盖高光 -->
+        <view class="lid-highlight"></view>
+      </view>
+
+      <!-- 蝴蝶结 -->
+      <view class="bow-group {{animState === 'shaking' ? 'bow-shaking' : ''}} {{animState === 'opening' ? 'bow-tilting' : ''}}">
+        <view class="bow-loop bow-loop-left"></view>
+        <view class="bow-loop bow-loop-right"></view>
+        <view class="bow-knot"></view>
+        <view class="bow-tail bow-tail-left"></view>
+        <view class="bow-tail bow-tail-right"></view>
+      </view>
+    </view>
+
+    <!-- 菜品弹出层 -->
+    <view class="food-reveal {{animState === 'popping' ? 'food-pop-in' : ''}} {{animState === 'done' ? 'food-visible' : ''}}">
+      <text class="food-emoji">{{displayEmoji}}</text>
+      <text class="food-name">{{displayFood}}</text>
+    </view>
+  </view>
+
+  <!-- 初始提示（开盒后隐藏） -->
+  <view class="tap-hint" wx:if="{{animState === 'idle'}}">
+    <text>👆 点击开盒</text>
+  </view>
+
+  <!-- 再来一次按钮（完成后显示） -->
+  <view class="retry-hint" wx:if="{{animState === 'done'}}">
+    <text>✨ 已揭晓</text>
+  </view>
+</view>

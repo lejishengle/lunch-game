@@ -23,10 +23,13 @@
   <view class="stage-card">
     <!-- 盲盒 -->
     <block wx:if="{{activeMode === 0}}">
-      <view class="stage-placeholder">
-        <view class="stage-icon">🎁</view>
-        <view class="stage-hint">摇一摇开盲盒</view>
-      </view>
+      <game-blindbox
+        id="game-blindbox"
+        foodName="{{blindboxFoodName}}"
+        pool="{{blindboxPool}}"
+        disabled="{{blindboxDisabled}}"
+        bind:complete="onBlindboxComplete"
+      ></game-blindbox>
     </block>
     <!-- 大转盘 -->
     <block wx:elif="{{activeMode === 1}}">
@@ -39,10 +42,13 @@
     </block>
     <!-- 刮刮乐 -->
     <block wx:elif="{{activeMode === 2}}">
-      <view class="stage-placeholder">
-        <view class="stage-icon">🎫</view>
-        <view class="stage-hint">手指滑动刮开</view>
-      </view>
+      <game-scratch
+        id="game-scratch"
+        foodName="{{scratchFoodName}}"
+        pool="{{scratchPool}}"
+        disabled="{{scratchDisabled}}"
+        bind:complete="onScratchComplete"
+      ></game-scratch>
     </block>
     <!-- 抽签 -->
     <block wx:elif="{{activeMode === 3}}">

@@ -1,0 +1,489 @@
+/* =================================================================
+   盲盒组件 — 纯 CSS 3D 动画
+   ================================================================= */
+
+/* ----- 容器 ----- */
+.blindbox-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 300rpx;
+  height: 320rpx;
+  position: relative;
+}
+
+/* =================================================================
+   ===== 3D 场景 =====
+   ================================================================= */
+.scene {
+  position: relative;
+  width: 220rpx;
+  height: 240rpx;
+
+  /* 3D 透视 */
+  perspective: 800rpx;
+  perspective-origin: 50% 55%;
+  transform-style: preserve-3d;
+}
+
+/* ----- 地面阴影 ----- */
+.ground-shadow {
+  position: absolute;
+  bottom: 0rpx;
+  left: 50%;
+  width: 120rpx;
+  height: 16rpx;
+  margin-left: -60rpx;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 70%);
+  border-radius: 50%;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+/* 阴影随弹跳律动 */
+.shadow-pulse {
+  animation: shadowPulse 0.5s ease-in-out;
+}
+
+@keyframes shadowPulse {
+  0%   { transform: scale(1); opacity: 1; }
+  8%   { transform: scale(0.65); opacity: 0.45; }
+  16%  { transform: scale(1); opacity: 1; }
+  24%  { transform: scale(0.75); opacity: 0.55; }
+  32%  { transform: scale(1); opacity: 1; }
+  40%  { transform: scale(0.85); opacity: 0.7; }
+  50%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* =================================================================
+   ===== 盒子整体（弹跳载体）=====
+   ================================================================= */
+.box-wrapper {
+  position: absolute;
+  bottom: 18rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 168rpx;
+  height: 170rpx;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease;
+}
+
+/* 弹跳动画 */
+.box-bounce {
+  animation: boxBounce 0.5s ease-in-out;
+}
+
+@keyframes boxBounce {
+  0%   { transform: translateX(-50%) translateY(0); }
+  8%   { transform: translateX(-50%) translateY(-36rpx); }
+  16%  { transform: translateX(-50%) translateY(0); }
+  24%  { transform: translateX(-50%) translateY(-24rpx); }
+  32%  { transform: translateX(-50%) translateY(0); }
+  40%  { transform: translateX(-50%) translateY(-10rpx); }
+  50%  { transform: translateX(-50%) translateY(0); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+
+/* 弹跳结束后保持原位 */
+.box-bounce-done {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =================================================================
+   ===== 盒体内部暗面（开盖后暴露）=====
+   ================================================================= */
+.box-inside {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 152rpx;
+  height: 22rpx;
+  margin-left: -76rpx;
+  background: linear-gradient(180deg, #4E342E 0%, #3E2723 100%);
+  border-radius: 4rpx 4rpx 0 0;
+  z-index: 1;
+
+  /* 内部阴影 */
+  box-shadow: inset 0 2rpx 6rpx rgba(0, 0, 0, 0.5);
+}
+
+/* =================================================================
+   ===== 盒体（正面）=====
+   ================================================================= */
+.box-body {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 160rpx;
+  height: 120rpx;
+  margin-left: -80rpx;
+
+  /* 暖橙渐变主体 */
+  background: linear-gradient(
+    180deg,
+    #FF8C42 0%,
+    #FF6B35 30%,
+    #E65100 100%
+  );
+  border-radius: 10rpx;
+
+  /* 立体阴影 */
+  box-shadow:
+    0 8rpx 24rpx rgba(230, 81, 0, 0.35),
+    0 2rpx 0 rgba(255, 255, 255, 0.15) inset,
+    0 -1rpx 0 rgba(0, 0, 0, 0.08) inset;
+
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* 盒体高光条 */
+.box-highlight {
+  position: absolute;
+  top: 8rpx;
+  left: 50%;
+  width: 110rpx;
+  height: 30rpx;
+  margin-left: -55rpx;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.25) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* =================================================================
+   ===== 盒盖 =====
+   ================================================================= */
+.box-lid {
+  position: absolute;
+  top: 4rpx;
+  left: 50%;
+  width: 168rpx;
+  height: 44rpx;
+  margin-left: -84rpx;
+
+  /* 略浅于盒体的渐变 */
+  background: linear-gradient(
+    180deg,
+    #FFA726 0%,
+    #FF8C42 60%,
+    #F57C00 100%
+  );
+  border-radius: 10rpx 10rpx 4rpx 4rpx;
+
+  /* 盒盖阴影 */
+  box-shadow:
+    0 4rpx 16rpx rgba(0, 0, 0, 0.18),
+    0 1rpx 0 rgba(255, 255, 255, 0.2) inset;
+
+  /* 铰链在背面顶边 */
+  transform-origin: 50% 0%;
+  transform: translateZ(0);
+
+  z-index: 3;
+  overflow: hidden;
+
+  /* 平滑过渡（非动画阶段的回弹） */
+  transition: transform 0.5s ease-in;
+}
+
+/* 盒盖高光 */
+.lid-highlight {
+  position: absolute;
+  top: 4rpx;
+  left: 50%;
+  width: 120rpx;
+  height: 18rpx;
+  margin-left: -60rpx;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* 盒盖弹跳时跟随律动 */
+.lid-shaking {
+  animation: lidShake 0.5s ease-in-out;
+}
+
+@keyframes lidShake {
+  0%   { transform: translateZ(0) rotateX(0deg); }
+  20%  { transform: translateZ(0) rotateX(0deg); }
+  25%  { transform: translateZ(0) rotateX(-5deg); }
+  35%  { transform: translateZ(0) rotateX(0deg); }
+  45%  { transform: translateZ(0) rotateX(-3deg); }
+  55%  { transform: translateZ(0) rotateX(0deg); }
+  100% { transform: translateZ(0) rotateX(0deg); }
+}
+
+/* 盒盖翻转打开 */
+.lid-open {
+  animation: lidFlipOpen 0.5s ease-in forwards;
+}
+
+@keyframes lidFlipOpen {
+  0%   { transform: translateZ(0) rotateX(0deg); }
+  100% { transform: translateZ(0) rotateX(115deg); }
+}
+
+/* =================================================================
+   ===== 缎带（十字交叉）=====
+   ================================================================= */
+.ribbon {
+  position: absolute;
+  background: linear-gradient(180deg, #FFE082 0%, #FFD54F 40%, #FFC107 100%);
+  pointer-events: none;
+}
+
+/* 盒体竖向缎带 */
+.ribbon-v {
+  top: 0;
+  left: 50%;
+  width: 24rpx;
+  height: 100%;
+  margin-left: -12rpx;
+  box-shadow:
+    1rpx 0 0 rgba(255, 255, 255, 0.2),
+    -1rpx 0 0 rgba(0, 0, 0, 0.1);
+  z-index: 4;
+}
+
+/* 盒体横向缎带 */
+.ribbon-h {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 24rpx;
+  margin-top: -12rpx;
+  box-shadow:
+    0 1rpx 0 rgba(255, 255, 255, 0.2),
+    0 -1rpx 0 rgba(0, 0, 0, 0.1);
+  z-index: 4;
+}
+
+/* 盒盖竖向缎带 */
+.ribbon-v-lid {
+  top: 0;
+  left: 50%;
+  width: 24rpx;
+  height: 100%;
+  margin-left: -12rpx;
+  background: linear-gradient(180deg, #FFE082 0%, #FFD54F 40%, #FFC107 100%);
+  z-index: 4;
+}
+
+/* 盒盖横向缎带 */
+.ribbon-h-lid {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 24rpx;
+  margin-top: -12rpx;
+  background: linear-gradient(180deg, #FFE082 0%, #FFD54F 40%, #FFC107 100%);
+  z-index: 4;
+}
+
+/* =================================================================
+   ===== 蝴蝶结 =====
+   ================================================================= */
+.bow-group {
+  position: absolute;
+  top: -14rpx;
+  left: 50%;
+  width: 60rpx;
+  height: 48rpx;
+  margin-left: -30rpx;
+  z-index: 6;
+  transform-style: preserve-3d;
+}
+
+/* 弹跳时蝴蝶结跟随 */
+.bow-shaking {
+  animation: bowShake 0.5s ease-in-out;
+}
+
+@keyframes bowShake {
+  0%   { transform: translateY(0) scale(1); }
+  16%  { transform: translateY(-4rpx) scale(1.04); }
+  32%  { transform: translateY(0) scale(1); }
+  48%  { transform: translateY(-2rpx) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* 开盖时蝴蝶结随盖子倾斜 */
+.bow-tilting {
+  transform: rotateX(25deg);
+  transition: transform 0.5s ease-in;
+}
+
+/* 蝴蝶结左环 */
+.bow-loop {
+  position: absolute;
+  top: 2rpx;
+  width: 26rpx;
+  height: 22rpx;
+  background: radial-gradient(
+    ellipse at center,
+    #FFF8E1 0%,
+    #FFE082 30%,
+    #FFD54F 70%,
+    #FFC107 100%
+  );
+  border-radius: 50%;
+  box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.15);
+}
+
+.bow-loop-left {
+  left: 4rpx;
+  transform: rotate(-25deg);
+}
+
+.bow-loop-right {
+  right: 4rpx;
+  transform: rotate(25deg);
+}
+
+/* 蝴蝶结中心结 */
+.bow-knot {
+  position: absolute;
+  top: 10rpx;
+  left: 50%;
+  width: 18rpx;
+  height: 16rpx;
+  margin-left: -9rpx;
+  background: radial-gradient(
+    circle at 40% 35%,
+    #FFF8E1 0%,
+    #FFD54F 50%,
+    #FF8F00 100%
+  );
+  border-radius: 50%;
+  box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+/* 蝴蝶结尾部 */
+.bow-tail {
+  position: absolute;
+  top: 18rpx;
+  width: 10rpx;
+  height: 26rpx;
+  background: linear-gradient(180deg, #FFD54F 0%, #FFC107 60%, #FF8F00 100%);
+  border-radius: 0 0 6rpx 6rpx;
+  box-shadow: 0 1rpx 3rpx rgba(0, 0, 0, 0.12);
+}
+
+.bow-tail-left {
+  left: 16rpx;
+  transform: rotate(12deg);
+}
+
+.bow-tail-right {
+  right: 16rpx;
+  transform: rotate(-12deg);
+}
+
+/* =================================================================
+   ===== 菜品弹出层 =====
+   ================================================================= */
+.food-reveal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  /* 从盒内出发的偏移 */
+  margin-top: -20rpx;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+
+  /* 初始隐藏 */
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* 弹性弹出 */
+.food-pop-in {
+  animation: foodPopIn 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+/* 弹出后保持可见 */
+.food-visible {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+@keyframes foodPopIn {
+  0%   { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  50%  { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
+  75%  { transform: translate(-50%, -50%) scale(0.92); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.food-emoji {
+  font-size: 44rpx;
+  line-height: 1.2;
+  filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.15));
+}
+
+.food-name {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #E65100;
+  text-align: center;
+  max-width: 180rpx;
+  padding: 4rpx 16rpx;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =================================================================
+   ===== 底部提示 =====
+   ================================================================= */
+.tap-hint,
+.retry-hint {
+  margin-top: 16rpx;
+  text-align: center;
+}
+
+.tap-hint text,
+.retry-hint text {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.retry-hint text {
+  color: #FF8C42;
+}
+
+/* =================================================================
+   ===== 微动效：待机呼吸 =====
+   ================================================================= */
+
+/* 待机状态下蝴蝶结微微浮动 */
+.box-wrapper:not(.box-bounce):not(.box-bounce-done) .bow-group {
+  animation: bowIdle 2.5s ease-in-out infinite;
+}
+
+@keyframes bowIdle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3rpx); }
+}

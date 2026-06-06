@@ -1,90 +1,165 @@
 <view class="page">
-  <!-- 统计头 -->
+  <!-- ===== 统计条 ===== -->
   <view class="stats-bar">
-    <text class="text-secondary">共 <text class="text-primary text-bold">{{foodList.length}}</text> 道美食</text>
-    <text class="text-light" wx:if="{{foodList.length > 0}}" bindtap="onClearAll">清空全部</text>
+    <text class="stats-text">共 <text class="stats-num">{{foodList.length}}</text> 道自定义美食</text>
   </view>
 
-  <!-- 美食列表 -->
+  <!-- =================================================================
+       ===== 内置美食库折叠面板 =====
+       ================================================================= -->
+  <view class="builtin-panel">
+    <view class="builtin-header" bindtap="onToggleBuiltin">
+      <view class="builtin-header-left">
+        <text class="builtin-icon">📚</text>
+        <text class="builtin-title">内置美食库</text>
+        <text class="builtin-sub">（{{categories.length}} 分类 · 浏览不可编辑）</text>
+      </view>
+      <text class="builtin-arrow {{builtinExpanded ? 'arrow-up' : ''}}">▼</text>
+    </view>
+
+    <view class="builtin-body {{builtinExpanded ? 'body-expanded' : ''}}">
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        wx:for-item="cat"
+        class="builtin-cat"
+      >
+        <view class="builtin-cat-header">
+          <text class="builtin-cat-emoji">{{catEmoji[cat] || '🍽️'}}</text>
+          <text class="builtin-cat-name">{{cat}}</text>
+          <text class="builtin-cat-count">（{{builtinFoods[cat].length}}道）</text>
+        </view>
+        <view class="builtin-dish-list">
+          <text
+            wx:for="{{builtinFoods[cat]}}"
+            wx:key="*this"
+            wx:for-item="dish"
+            class="builtin-dish-tag"
+          >{{dish}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- =================================================================
+       ===== 自定义美食列表 / 空态 =====
+       ================================================================= -->
+  <view class="section-header">
+    <text class="section-title">🧑‍🍳 我的自定义美食</text>
+  </view>
+
+  <!-- 列表 -->
   <view class="food-list" wx:if="{{foodList.length > 0}}">
     <block wx:for="{{foodList}}" wx:key="id" wx:for-item="food">
-      <view class="card flex-between food-item">
-        <view class="food-info flex-row">
-          <view class="food-icon">
-            {{food.category === '中餐' ? '🥢' : ''}}
-            {{food.category === '西餐' ? '🍝' : ''}}
-            {{food.category === '日料' ? '🍣' : ''}}
-            {{food.category === '韩餐' ? '🍖' : ''}}
-            {{food.category === '快餐' ? '🍔' : ''}}
-            {{food.category === '小吃' ? '🍢' : ''}}
-            {{food.category === '甜品' ? '🍰' : ''}}
-          </view>
-          <view>
-            <view class="food-name text-bold">{{food.name}}</view>
-            <view class="food-category text-light">{{food.category}}</view>
-          </view>
-        </view>
+      <view class="swipe-wrapper">
+        <!-- 左滑露出的删除按钮 -->
         <view
-          class="food-delete"
+          class="swipe-delete-btn"
           data-id="{{food.id}}"
           data-name="{{food.name}}"
           bindtap="onDeleteFood"
         >
-          ✕
+          <text>删除</text>
+        </view>
+
+        <!-- 内容主体 -->
+        <view
+          class="swipe-content {{swipedId === food.id ? 'swiped' : ''}}"
+          data-id="{{food.id}}"
+          bindtouchstart="onSwipeStart"
+          bindtouchend="onSwipeEnd"
+          bindtap="onTapListItem"
+        >
+          <view class="food-icon">{{catEmoji[food.category] || '🍽️'}}</view>
+
+          <view class="food-info">
+            <text class="food-name">{{food.name}}</text>
+            <view class="food-category-tag">{{food.category}}</view>
+          </view>
+
+          <view class="food-actions">
+            <view
+              class="action-btn action-edit"
+              data-id="{{food.id}}"
+              bindtap="onShowEditModal"
+            >
+              <text>✎</text>
+            </view>
+            <view
+              class="action-btn action-del"
+              data-id="{{food.id}}"
+              data-name="{{food.name}}"
+              bindtap="onDeleteFood"
+            >
+              <text>✕</text>
+            </view>
+          </view>
         </view>
       </view>
     </block>
   </view>
 
-  <!-- 空状态 -->
+  <!-- 空态 -->
   <view class="empty-state" wx:else>
-    <view class="empty-icon">🍽️</view>
-    <view class="empty-text">还没有添加任何美食</view>
-    <view class="empty-text">点击下方按钮开始添加吧</view>
+    <text class="empty-icon">🍽️</text>
+    <text class="empty-text">还没有自定义美食，去添加吧~</text>
   </view>
 
-  <!-- 添加面板 -->
-  <view class="add-panel" wx:if="{{showAddPanel}}">
-    <view class="card">
-      <view class="form-title text-bold mb-20">添加新美食</view>
+  <!-- =================================================================
+       ===== 底部添加按钮 =====
+       ================================================================= -->
+  <view class="add-btn-area">
+    <button class="add-btn" bindtap="onShowAddModal">
+      <text class="add-btn-icon">＋</text>
+      <text>添加我的美食</text>
+    </button>
+  </view>
 
+  <!-- =================================================================
+       ===== 新增 / 编辑弹窗 =====
+       ================================================================= -->
+  <view class="modal-overlay {{showModal ? 'modal-show' : ''}}" catchtouchmove="preventTouchMove">
+    <view class="modal-card {{showModal ? 'modal-card-up' : ''}}">
+      <!-- 标题 -->
+      <view class="modal-title">{{editingId ? '编辑美食' : '添加美食'}}</view>
+
+      <!-- 菜品名称 -->
       <view class="form-item">
-        <view class="form-label text-secondary">美食名称</view>
+        <view class="form-label">菜品名称</view>
         <input
           class="form-input"
-          placeholder="输入美食名称"
-          value="{{newFoodName}}"
+          placeholder="例如：东门阿姨鸡蛋灌饼"
+          placeholder-class="input-placeholder"
+          value="{{formName}}"
           bindinput="onInputName"
-          maxlength="20"
+          maxlength="25"
+          confirm-type="done"
         />
       </view>
 
+      <!-- 分类选择器 -->
       <view class="form-item">
-        <view class="form-label text-secondary">所属分类</view>
+        <view class="form-label">所属分类</view>
         <picker
           mode="selector"
-          range="{{categories}}"
+          range="{{pickerRange}}"
           value="{{categoryIndex}}"
           bindchange="onPickerChange"
         >
-          <view class="form-picker">
-            {{categories[categoryIndex] || '请选择分类'}}
-            <text class="picker-arrow">›</text>
+          <view class="form-picker {{formCategory ? '' : 'picker-placeholder'}}">
+            <text>{{formCategory || '请选择分类'}}</text>
+            <text class="picker-arrow">▸</text>
           </view>
         </picker>
       </view>
 
-      <view class="form-actions flex-between mt-30">
-        <button class="btn btn-outline btn-half" bindtap="onToggleAdd">取消</button>
-        <button class="btn btn-primary btn-half" bindtap="onConfirmAdd">确认添加</button>
+      <!-- 操作按钮 -->
+      <view class="form-actions">
+        <button class="form-btn form-btn-cancel" bindtap="onHideModal">取消</button>
+        <button class="form-btn form-btn-confirm" bindtap="onConfirm" loading="{{submitting}}">
+          {{editingId ? '保存修改' : '确认添加'}}
+        </button>
       </view>
     </view>
-  </view>
-
-  <!-- 底部添加按钮 -->
-  <view class="add-btn-area" wx:if="{{!showAddPanel}}">
-    <button class="btn btn-primary btn-block" bindtap="onToggleAdd">
-      ➕ 添加美食
-    </button>
   </view>
 </view>

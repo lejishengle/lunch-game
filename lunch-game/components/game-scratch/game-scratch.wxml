@@ -1,0 +1,19 @@
+<view class="scratch-container">
+  <!-- 底层：结果文字 + emoji 装饰 -->
+  <view class="scratch-result">
+    <text class="result-emoji">{{displayEmoji}}</text>
+    <text class="result-name">{{displayFood}}</text>
+  </view>
+
+  <!-- 顶层：Canvas 涂层（覆盖在结果上方） -->
+  <canvas
+    wx:if="{{coatingShow}}"
+    id="scratch-canvas"
+    type="2d"
+    class="scratch-canvas"
+    style="opacity: {{coatingOpacity}};"
+    catchtouchstart="onTouchStart"
+    catchtouchmove="onTouchMove"
+    catchtouchend="onTouchEnd"
+  ></canvas>
+</view>

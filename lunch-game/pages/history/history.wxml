@@ -1,61 +1,184 @@
+<!-- 引入 WXS 时间格式化工具 -->
+<wxs module="fmt">
+  function pad(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function formatTime(isoStr) {
+    if (!isoStr) return '';
+
+    var d = getDate(isoStr);
+    var now = getDate();
+    var diff = now.getTime() - d.getTime();
+
+    if (diff < 0) diff = 0;
+
+    var sec = Math.floor(diff / 1000);
+    var min = Math.floor(sec / 60);
+    var hour = Math.floor(min / 60);
+
+    if (min < 1) return '刚刚';
+    if (min < 60) return min + '分钟前';
+    if (hour < 24) return hour + '小时前';
+
+    // 昨天
+    var yesterday = getDate();
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (d.toDateString() === yesterday.toDateString()) {
+      return '昨天 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    var month = d.getMonth() + 1;
+    var day = d.getDate();
+    var timeStr = month + '月' + day + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+    if (d.getFullYear() === now.getFullYear()) {
+      return timeStr;
+    }
+
+    return d.getFullYear() + '年' + timeStr;
+  }
+
+  module.exports = { formatTime: formatTime };
+</wxs>
+
 <view class="page">
-  <!-- 统计卡片 -->
-  <view class="stats-row">
+  <!-- =================================================================
+       ===== 统计卡片 =====
+       ================================================================= -->
+  <view class="stats-card">
     <view class="stat-item">
-      <view class="stat-num text-primary">{{stats.today}}</view>
-      <view class="stat-label text-light">今日</view>
+      <text class="stat-num">{{stats.today}}</text>
+      <text class="stat-label">今日</text>
     </view>
+    <view class="stat-divider"></view>
     <view class="stat-item">
-      <view class="stat-num text-primary">{{stats.week}}</view>
-      <view class="stat-label text-light">本周</view>
+      <text class="stat-num">{{stats.week}}</text>
+      <text class="stat-label">本周</text>
     </view>
+    <view class="stat-divider"></view>
     <view class="stat-item">
-      <view class="stat-num text-primary">{{stats.total}}</view>
-      <view class="stat-label text-light">总计</view>
+      <text class="stat-num">{{stats.total}}</text>
+      <text class="stat-label">总计</text>
     </view>
+    <view class="stat-divider"></view>
     <view class="stat-item">
-      <view class="stat-num" style="font-size: 28rpx;">{{stats.topCategory}}</view>
-      <view class="stat-label text-light">最爱</view>
+      <text class="stat-num stat-num-sm">{{stats.topCategory}}</text>
+      <text class="stat-label">最爱分类</text>
     </view>
   </view>
 
-  <!-- 历史列表 -->
-  <view class="history-list" wx:if="{{historyList.length > 0}}">
-    <view class="list-header flex-between">
-      <text class="text-secondary">记录列表</text>
-      <text class="text-light clear-btn" bindtap="onClearHistory">清空</text>
+  <!-- =================================================================
+       ===== 历史列表 =====
+       ================================================================= -->
+  <view class="list-section" wx:if="{{fullList.length > 0}}">
+    <!-- 列表头部 -->
+    <view class="list-header">
+      <text class="list-title">📋 抽取记录</text>
+      <text class="clear-btn" bindtap="onClearHistory">🗑 清空全部</text>
     </view>
 
-    <block wx:for="{{historyList}}" wx:key="id" wx:for-item="item">
-      <view class="card history-item flex-between">
-        <view class="history-left flex-row">
-          <view class="history-icon">
-            {{item.category === '中餐' ? '🥢' : ''}}
-            {{item.category === '西餐' ? '🍝' : ''}}
-            {{item.category === '日料' ? '🍣' : ''}}
-            {{item.category === '韩餐' ? '🍖' : ''}}
-            {{item.category === '快餐' ? '🍔' : ''}}
-            {{item.category === '小吃' ? '🍢' : ''}}
-            {{item.category === '甜品' ? '🍰' : ''}}
-            {{!item.category ? '🍽️' : ''}}
+    <!-- 记录列表 -->
+    <view class="history-list">
+      <block wx:for="{{displayList}}" wx:key="id" wx:for-item="item">
+        <view class="swipe-wrapper">
+          <!-- 左滑露出删除按钮 -->
+          <view
+            class="swipe-delete-btn"
+            data-id="{{item.id}}"
+            data-name="{{item.foodName}}"
+            bindtap="onDeleteItem"
+          >
+            <text>删除</text>
           </view>
-          <view>
-            <view class="item-name text-bold">{{item.foodName}}</view>
-            <view class="item-cat text-light">{{item.category || '未分类'}}</view>
+
+          <!-- 内容主体 -->
+          <view
+            class="swipe-content {{swipedId === item.id ? 'swiped' : ''}}"
+            data-id="{{item.id}}"
+            bindtouchstart="onSwipeStart"
+            bindtouchend="onSwipeEnd"
+            bindtap="onTapList"
+          >
+            <!-- 模式图标 -->
+            <view class="mode-icon">{{modeEmoji[item.mode] || '🎲'}}</view>
+
+            <!-- 菜品信息 -->
+            <view class="food-info" data-id="{{item.id}}" bindtap="onShowDetail">
+              <text class="food-name">{{item.foodName}}</text>
+              <view class="food-meta">
+                <text class="food-cat-tag">{{item.category || '未分类'}}</text>
+              </view>
+            </view>
+
+            <!-- 右侧：时间 + 模式 -->
+            <view class="item-right">
+              <text class="item-time">{{fmt.formatTime(item.time)}}</text>
+              <text class="item-mode-tag">{{modeNames[item.mode] || '盲选'}}</text>
+            </view>
           </view>
         </view>
-        <view class="history-right text-right">
-          <view class="item-badge tag">盲选</view>
-          <view class="item-time text-light">{{item.time}}</view>
+      </block>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more-area" wx:if="{{hasMore}}">
+      <view class="load-more-btn" bindtap="loadMore">
+        <text>展开更多（剩余 {{remaining}} 条）</text>
+        <text class="load-more-arrow">▼</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- =================================================================
+       ===== 空态 =====
+       ================================================================= -->
+  <view class="empty-state" wx:else>
+    <text class="empty-illustration">📭</text>
+    <text class="empty-title">还没有记录</text>
+    <text class="empty-desc">去首页抽一个吧~</text>
+    <button class="empty-btn" bindtap="onGoDecide">🎯 去抽取</button>
+  </view>
+
+  <!-- =================================================================
+       ===== 详情弹窗 =====
+       ================================================================= -->
+  <view class="detail-overlay {{showDetail ? 'overlay-show' : ''}}" catchtouchmove="preventTouchMove" bindtap="onHideDetail">
+    <view class="detail-card {{showDetail ? 'card-up' : ''}}" catchtap="">
+      <!-- 关闭按钮 -->
+      <view class="detail-close" bindtap="onHideDetail">
+        <text>✕</text>
+      </view>
+
+      <!-- 大号 emoji -->
+      <text class="detail-emoji">{{catEmoji[detailItem.category] || '🍽️'}}</text>
+
+      <!-- 菜品名 -->
+      <text class="detail-name">{{detailItem.foodName}}</text>
+
+      <!-- 信息行 -->
+      <view class="detail-info-rows">
+        <view class="detail-info-row">
+          <text class="detail-info-icon">📂</text>
+          <text class="detail-info-label">分类：</text>
+          <text class="detail-info-value">{{detailItem.category || '未分类'}}</text>
+        </view>
+        <view class="detail-info-row">
+          <text class="detail-info-icon">{{modeEmoji[detailItem.mode] || '🎲'}}</text>
+          <text class="detail-info-label">模式：</text>
+          <text class="detail-info-value">{{modeNames[detailItem.mode] || '未知'}}</text>
+        </view>
+        <view class="detail-info-row">
+          <text class="detail-info-icon">🕐</text>
+          <text class="detail-info-label">时间：</text>
+          <text class="detail-info-value">{{fmt.formatTime(detailItem.time)}}</text>
         </view>
       </view>
-    </block>
-  </view>
 
-  <!-- 空状态 -->
-  <view class="empty-state" wx:else>
-    <view class="empty-icon">📜</view>
-    <view class="empty-text">暂无盲选记录</view>
-    <view class="empty-text">快去首页试试手气吧</view>
+      <!-- 再来一次按钮 -->
+      <button class="replay-btn" bindtap="onReplay">
+        <text>🔄 再来一次</text>
+      </button>
+    </view>
   </view>
 </view>

@@ -38,9 +38,19 @@ Page({
     quantities: [1, 2, 3, 5],
     quantity: 1,
 
+    /** 盲盒专用 */
+    blindboxPool: [],
+    blindboxFoodName: '',
+    blindboxDisabled: false,
+
     /** 大转盘专用 */
     wheelPool: [],
     isSpinning: false,
+
+    /** 刮刮乐专用 */
+    scratchPool: [],
+    scratchFoodName: '',
+    scratchDisabled: false,
 
     /** 结果 */
     results: [],
@@ -51,6 +61,44 @@ Page({
     var sysInfo = wx.getSystemInfoSync();
     this.setData({ statusBarHeight: sysInfo.statusBarHeight });
     this.restoreFilter();
+  },
+
+  onShow: function () {
+    // 检测"再来一次"回填请求（由历史页设置）
+    var app = getApp();
+    var pending = app.globalData.pendingDraw;
+    if (pending) {
+      app.globalData.pendingDraw = null;
+      this.handleReplay(pending);
+    }
+  },
+
+  /* 处理"再来一次"回填 */
+  handleReplay: function (opts) {
+    var that = this;
+    var mode = typeof opts.mode === 'number' ? opts.mode : 0;
+    var categories = opts.categories || [];
+    var quantity = opts.quantity || 1;
+
+    // 过滤掉已不存在的分类
+    var validCategories = categories.filter(function (c) {
+      return constants.CATEGORIES.indexOf(c) !== -1;
+    });
+
+    that.setData({
+      activeMode: mode,
+      selectedCategories: validCategories.length > 0 ? validCategories : constants.CATEGORIES.slice(),
+      quantity: [1, 2, 3, 5].indexOf(quantity) !== -1 ? quantity : 1,
+      results: [],
+      isSpinning: false,
+      scratchDisabled: false,
+      blindboxDisabled: false
+    });
+
+    // 等待组件就绪后自动触发抽取
+    setTimeout(function () {
+      that.onDecide();
+    }, 350);
   },
 
   /* ===== 模式切换 ===== */
@@ -104,9 +152,21 @@ Page({
       return;
     }
 
+    // 盲盒模式：走组件开盒动画
+    if (that.data.activeMode === 0) {
+      that.startBlindbox(pool);
+      return;
+    }
+
     // 大转盘模式：走组件旋转流程（仅支持单抽）
     if (that.data.activeMode === 1) {
       that.startWheelSpin(pool);
+      return;
+    }
+
+    // 刮刮乐模式：随机取一个，传给组件
+    if (that.data.activeMode === 2) {
+      that.startScratch(pool);
       return;
     }
 
@@ -129,6 +189,48 @@ Page({
     that.setData({ results: results });
     that.saveResults(results);
     wx.vibrateLong().catch(function () {});
+  },
+
+  /* ===== 盲盒启动 ===== */
+  startBlindbox: function (pool) {
+    var that = this;
+
+    // 随机取一个菜品
+    var foodName = pool[Math.floor(Math.random() * pool.length)];
+
+    that.setData({
+      blindboxPool: pool,
+      blindboxFoodName: foodName,
+      blindboxDisabled: false,
+      results: []
+    });
+
+    // 触发组件开盒动画
+    var blindbox = that.selectComponent('#game-blindbox');
+    if (!blindbox) {
+      // 首次渲染：组件 attached 后自动初始化
+      setTimeout(function () {
+        var retry = that.selectComponent('#game-blindbox');
+        if (retry) retry.open();
+      }, 150);
+      return;
+    }
+
+    // 已存在则直接开盒
+    setTimeout(function () {
+      blindbox.open();
+    }, 100);
+  },
+
+  /* ===== 盲盒开盒完成 ===== */
+  onBlindboxComplete: function (e) {
+    var foodName = e.detail.foodName;
+    this.setData({
+      results: [foodName],
+      blindboxDisabled: true
+    });
+    this.saveResults([foodName]);
+    wx.vibrateShort({ type: 'medium' }).catch(function () {});
   },
 
   /* ===== 大转盘旋转 ===== */
@@ -172,16 +274,58 @@ Page({
     this.saveResults([foodName]);
   },
 
+  /* ===== 刮刮乐启动 ===== */
+  startScratch: function (pool) {
+    var that = this;
+
+    // 随机取一个菜品
+    var foodName = pool[Math.floor(Math.random() * pool.length)];
+
+    that.setData({
+      scratchPool: pool,
+      scratchFoodName: foodName,
+      scratchDisabled: false,
+      results: []
+    });
+
+    // 等待组件渲染后调用 reset（重新绘制涂层）
+    var scratch = that.selectComponent('#game-scratch');
+    if (!scratch) {
+      // 首次渲染：组件 attached 后会自动初始化
+      return;
+    }
+
+    // 已存在则手动重置（触发重新随机 & 绘制涂层）
+    setTimeout(function () {
+      scratch.reset();
+    }, 100);
+  },
+
+  /* ===== 刮刮乐揭开完成 ===== */
+  onScratchComplete: function (e) {
+    var foodName = e.detail.foodName;
+    this.setData({
+      results: [foodName],
+      scratchDisabled: true
+    });
+    this.saveResults([foodName]);
+    wx.vibrateShort({ type: 'medium' }).catch(function () {});
+  },
+
   /* ===== 批量保存结果到历史 ===== */
   saveResults: function (results) {
     var that = this;
     var now = new Date().toISOString();
+    var mode = that.data.activeMode;
+    var quantity = results.length;
     for (var i = 0; i < results.length; i++) {
       storage.addHistory({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + i,
         foodName: results[i],
         category: that.resolveCategory(results[i]),
-        time: now
+        time: now,
+        mode: mode,
+        quantity: quantity
       });
     }
   },

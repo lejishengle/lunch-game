@@ -1,144 +1,511 @@
+/* =================================================================
+   美食管理页 — 样式
+   ================================================================= */
+
+/* ===== 页面容器 ===== */
 .page {
   min-height: 100vh;
-  padding-bottom: 40rpx;
+  background: linear-gradient(180deg, #FFF3E0 0%, #FFFFFF 30%);
+  padding-bottom: 160rpx;
 }
 
-/* 统计条 */
+/* ===== 统计条 ===== */
 .stats-bar {
   display: flex;
-  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 40rpx 16rpx;
+}
+
+.stats-text {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.stats-num {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #FF6B35;
+}
+
+/* =================================================================
+   ===== 内置美食库面板 =====
+   ================================================================= */
+.builtin-panel {
+  margin: 0 24rpx 20rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+/* 面板头部 */
+.builtin-header {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20rpx 40rpx;
-  font-size: 26rpx;
+  padding: 24rpx 28rpx;
 }
 
-/* 美食列表 */
-.food-list {
-  padding-bottom: 140rpx;
+.builtin-header:active {
+  background: rgba(0, 0, 0, 0.02);
 }
 
-.food-item .food-info {
-  gap: 20rpx;
+.builtin-header-left {
+  display: flex;
+  align-items: center;
   flex: 1;
   min-width: 0;
 }
 
+.builtin-icon {
+  font-size: 32rpx;
+  margin-right: 10rpx;
+}
+
+.builtin-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+}
+
+.builtin-sub {
+  font-size: 22rpx;
+  color: #BBB;
+  margin-left: 8rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 展开箭头 */
+.builtin-arrow {
+  font-size: 22rpx;
+  color: #BBB;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.arrow-up {
+  transform: rotate(180deg);
+}
+
+/* 面板主体（折叠过渡） */
+.builtin-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+.builtin-body.body-expanded {
+  max-height: 5000rpx;
+}
+
+/* 单个分类 */
+.builtin-cat {
+  padding: 16rpx 28rpx;
+  border-top: 1rpx solid #F5F5F5;
+}
+
+.builtin-cat:first-child {
+  border-top: none;
+}
+
+.builtin-cat-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.builtin-cat-emoji {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+.builtin-cat-name {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #555;
+}
+
+.builtin-cat-count {
+  font-size: 20rpx;
+  color: #BBB;
+  margin-left: 6rpx;
+}
+
+/* 菜品标签列表 */
+.builtin-dish-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.builtin-dish-tag {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  background: #FFF3E0;
+  color: #E65100;
+  font-size: 22rpx;
+  border-radius: 20rpx;
+  line-height: 1.4;
+}
+
+/* =================================================================
+   ===== 自定义列表标题 =====
+   ================================================================= */
+.section-header {
+  padding: 8rpx 40rpx 16rpx;
+}
+
+.section-title {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+/* =================================================================
+   ===== 自定义美食列表（含左滑删除）=====
+   ================================================================= */
+.food-list {
+  padding: 0 24rpx;
+}
+
+/* 左滑容器 */
+.swipe-wrapper {
+  position: relative;
+  margin-bottom: 16rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+/* 左滑露出的删除按钮 */
+.swipe-delete-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 130rpx;
+  background: #F44336;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 16rpx 16rpx 0;
+}
+
+.swipe-delete-btn text {
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+/* 内容主体 */
+.swipe-content {
+  position: relative;
+  z-index: 1;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+
+  /* 左滑动画 */
+  transform: translateX(0);
+  transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  box-shadow: 0 1rpx 8rpx rgba(0, 0, 0, 0.03);
+}
+
+.swipe-content.swiped {
+  transform: translateX(-130rpx);
+}
+
+/* 分类图标 */
 .food-icon {
   font-size: 40rpx;
-  width: 60rpx;
+  width: 52rpx;
   text-align: center;
   flex-shrink: 0;
 }
 
-.food-item .food-name {
-  font-size: 30rpx;
+/* 菜品信息 */
+.food-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.food-name {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 360rpx;
+  max-width: 320rpx;
 }
 
-.food-item .food-category {
-  font-size: 24rpx;
-  margin-top: 4rpx;
+.food-category-tag {
+  display: inline-block;
+  margin-top: 6rpx;
+  padding: 2rpx 14rpx;
+  background: #FFF3E0;
+  color: #E65100;
+  font-size: 20rpx;
+  border-radius: 8rpx;
 }
 
-.food-delete {
-  width: 48rpx;
-  height: 48rpx;
-  border-radius: 50%;
-  background-color: #F5F5F5;
-  color: var(--color-text-light);
-  font-size: 26rpx;
+/* 操作按钮 */
+.food-actions {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 12rpx;
   flex-shrink: 0;
 }
 
-.food-delete:active {
-  background-color: var(--color-danger);
-  color: #FFFFFF;
-}
-
-/* 添加面板 */
-.add-panel {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--color-white);
-  border-radius: 24rpx 24rpx 0 0;
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.08);
-  z-index: 100;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.add-panel .card {
-  margin: 0;
-  box-shadow: none;
-}
-
-.form-title {
-  font-size: 34rpx;
-  color: var(--color-text);
-}
-
-.form-item {
-  margin-bottom: 24rpx;
-}
-
-.form-label {
-  font-size: 26rpx;
-  margin-bottom: 12rpx;
-}
-
-.form-input {
-  width: 100%;
-  height: 80rpx;
-  background-color: #F8F8F8;
-  border-radius: 12rpx;
-  padding: 0 24rpx;
-  font-size: 28rpx;
-  box-sizing: border-box;
-}
-
-.form-picker {
-  width: 100%;
-  height: 80rpx;
-  background-color: #F8F8F8;
-  border-radius: 12rpx;
-  padding: 0 24rpx;
-  font-size: 28rpx;
+.action-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
+  justify-content: center;
+  font-size: 26rpx;
 }
 
-.picker-arrow {
-  font-size: 32rpx;
-  color: var(--color-text-light);
+.action-btn:active {
+  transform: scale(0.92);
 }
 
-.form-actions {
-  gap: 24rpx;
+.action-edit {
+  background: #F5F5F5;
+  color: #666;
 }
 
-.btn-half {
-  flex: 1;
-  height: 80rpx;
-  border-radius: 40rpx;
+.action-del {
+  background: #FFF0F0;
+  color: #F44336;
 }
 
-/* 底部添加按钮 */
+/* =================================================================
+   ===== 空态 =====
+   ================================================================= */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  opacity: 0.6;
+}
+
+.empty-text {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #BBB;
+}
+
+/* =================================================================
+   ===== 底部添加按钮 =====
+   ================================================================= */
 .add-btn-area {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 24rpx 40rpx;
-  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--color-bg) 40%);
+  padding: 20rpx 40rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.95) 35%);
+  z-index: 50;
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, #FF6B35 0%, #FFA726 100%);
+  color: #FFFFFF;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  border-radius: 48rpx;
+  border: none;
+  outline: none;
+  box-shadow: 0 8rpx 24rpx rgba(255, 107, 53, 0.35);
+  line-height: normal;
+}
+
+.add-btn::after {
+  border: none;
+}
+
+.add-btn:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+.add-btn-icon {
+  font-size: 36rpx;
+  font-weight: 300;
+}
+
+/* =================================================================
+   ===== 新增 / 编辑弹窗 =====
+   ================================================================= */
+
+/* 遮罩 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 200;
+
+  /* 默认隐藏 */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-overlay.modal-show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 弹窗卡片（底部弹出） */
+.modal-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 40rpx 36rpx;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+
+  /* 默认隐藏在底部 */
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.modal-card-up {
+  transform: translateY(0);
+}
+
+/* 弹窗标题 */
+.modal-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+  text-align: center;
+  margin-bottom: 36rpx;
+}
+
+/* 表单项 */
+.form-item {
+  margin-bottom: 28rpx;
+}
+
+.form-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 12rpx;
+}
+
+/* 输入框 */
+.form-input {
+  width: 100%;
+  height: 88rpx;
+  background: #F8F8F8;
+  border-radius: 14rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.input-placeholder {
+  color: #C0C0C0;
+}
+
+/* 分类选择器 */
+.form-picker {
+  width: 100%;
+  height: 88rpx;
+  background: #F8F8F8;
+  border-radius: 14rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  color: #333;
+}
+
+.picker-placeholder {
+  color: #C0C0C0;
+}
+
+.picker-arrow {
+  font-size: 28rpx;
+  color: #BBB;
+  transform: rotate(0deg);
+}
+
+/* 操作按钮 */
+.form-actions {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 36rpx;
+}
+
+.form-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 44rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: normal;
+  border: none;
+  outline: none;
+  padding: 0;
+}
+
+.form-btn::after {
+  border: none;
+}
+
+.form-btn-cancel {
+  background: #F5F5F5;
+  color: #666;
+}
+
+.form-btn-cancel:active {
+  background: #E8E8E8;
+}
+
+.form-btn-confirm {
+  background: linear-gradient(135deg, #FF6B35 0%, #FFA726 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4rpx 16rpx rgba(255, 107, 53, 0.3);
+}
+
+.form-btn-confirm:active {
+  opacity: 0.9;
 }
